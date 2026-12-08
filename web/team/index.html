@@ -1,0 +1,243 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <!--META-->
+    <link rel="stylesheet" href="/global.css" />
+    <script type="module" src="/components/nav.js"></script>
+    <style>
+        body {
+            background-color: var(--background);
+            margin: 0;
+            padding: 0;
+            color: var(--black);
+
+        }
+
+        #content {
+            display: flex;
+            flex-direction: row;
+            padding-top: 14vh;
+            padding-bottom: 16vh;
+            align-items: flex-start;
+            box-sizing: border-box;
+        }
+
+        #teamList {
+            width: 12vw;
+            gap: 3vh;
+            flex: 0 0 12vw;
+            display: flex;
+            flex-direction: column;
+            padding: 0 4vw;
+        }
+
+        #info-section {
+            width: 40vw;
+            padding-top: 9.5vh;
+            flex: 0 0 32vw;
+            display: flex;
+            flex-direction: column;
+            padding-left: 4vw;
+        }
+
+        #image-section {
+            /* flex: 1; */
+            padding: 9.5vh 0 0 7vw;
+            margin: 0;
+        }
+
+        h3 {
+            font-family: var(--h3-font-family);
+            font-size: var(--h3-font-size);
+            font-weight: var(--h3-font-weight);
+            margin: 0;
+            padding: 0;
+            color: var(--black);
+        }
+
+        h4 {
+            font-family: var(--h4-font-family);
+            font-size: var(--h4-font-size);
+            font-weight: var(--h4-font-weight);
+            margin: 0;
+            padding: 0;
+            color: var(--black);
+        }
+
+        /* name list */
+        .team-member {
+            position: relative;
+            display: block;
+            width: 100%;
+            text-align: left;
+            padding: 2vh 0 2vh 0;
+            background: none;
+            border: 0;
+            cursor: pointer;
+            color: inherit;
+            font-family: var(--h4-font-family);
+            font-size: var(--h4-font-size);
+            font-weight: var(--h4-font-weight);
+            transition: color 140ms ease;
+        }
+
+        .team-member::after {
+            content: "";
+            position: absolute;
+            margin-left: 1vw;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 0.45em;
+            height: 0.45em;
+            border-radius: 50%;
+            background: var(--accent, #2ec223);
+            opacity: 0;
+            transition: opacity 140ms ease;
+        }
+
+        .team-member:hover::after,
+        .team-member:focus-visible::after,
+        .team-member[aria-current="true"]::after {
+            opacity: 1;
+        }
+
+        .team-member:hover,
+        .team-member[aria-current="true"] {
+            color: var(--accent, #2ec223);
+        }
+
+        .team-member:focus-visible {
+            outline: 2px solid var(--accent, #2ec223);
+            outline-offset: 2px;
+            border-radius: 2px;
+        }
+
+        /* info column */
+        #description {
+            font-family: var(--body-font-family);
+            font-size: var(--body-font-size);
+            font-weight: var(--body-font-weight);
+            color: var(--black);
+            text-align: justify;
+            margin-top: 1.2em;
+        }
+
+        #description p+p {
+            margin-top: 1em;
+        }
+
+        #image-section img {
+            width: 100%;
+            height: auto;
+            display: block;
+        }
+
+        [hidden] {
+            display: none !important;
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+
+            .team-member,
+            .team-member::after {
+                transition: none;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <nav-component site="aft"></nav-component>
+
+    <div id="content">
+        <div id="teamList">
+            <h3>TEAM</h3>
+            <div id="names"></div>
+        </div>
+
+        <div id="info-section" aria-live="polite">
+            <!-- <h3 id="memberName"></h3> -->
+            <h4 id="role" hidden></h4>
+            <h4 id="meta" hidden></h4>
+            <div id="description"></div>
+        </div>
+
+        <div id="image-section">
+            <div id="portrait"></div>
+        </div>
+    </div>
+
+    <script type="module">
+        import { sanityFetch } from '/lib/sanity.js'
+        import { urlFor } from '/lib/image.js'
+        import { paragraphs, escapeHtml } from '/lib/text.js'
+        import { TEAM_MEMBERS } from '/lib/queries.js'
+
+        const $ = (id) => document.getElementById(id)
+
+        const slugify = (s) =>
+            s.toLowerCase().trim().replace(/[^\w\s-]/g, '').replace(/\s+/g, '-')
+
+        const members = (await sanityFetch(TEAM_MEMBERS)) || []
+
+        if (!members.length) {
+            $('role').textContent = 'No team members found'
+        } else {
+            $('names').innerHTML = members
+                .map(
+                    (m, i) =>
+                        `<button type="button" class="team-member" data-index="${i}">${escapeHtml(m.name)}</button>`
+                )
+                .join('')
+
+            const buttons = [...$('names').querySelectorAll('.team-member')]
+
+            function select(index, updateHash = true) {
+                const m = members[index]
+                if (!m) return
+
+                buttons.forEach((b, i) =>
+                    b.setAttribute('aria-current', String(i === index))
+                )
+
+                // $('memberName').textContent = m.name
+
+                $('role').textContent = m.role || ''
+                $('role').hidden = !m.role
+
+                const meta = [m.pronouns, m.joinDate && `j. ${m.joinDate}`]
+                    .filter(Boolean)
+                    .join('  ·  ')
+                $('meta').textContent = meta
+                $('meta').hidden = !meta
+
+                $('description').innerHTML = m.bio ? paragraphs(m.bio) : ''
+
+                $('portrait').innerHTML = m.portrait
+                    ? `<img src="${urlFor(m.portrait, { width: 800 })}" alt="${escapeHtml(m.name)}" />`
+                    : ''
+
+                document.title = `${m.name} — a.f.t. collective`
+
+                if (updateHash) history.replaceState(null, '', `#${slugify(m.name)}`)
+            }
+
+            $('names').addEventListener('click', (event) => {
+                const button = event.target.closest('.team-member')
+                if (button) select(Number(button.dataset.index))
+            })
+
+            const fromHash = location.hash.slice(1)
+            const start = Math.max(
+                0,
+                members.findIndex((m) => slugify(m.name) === fromHash)
+            )
+            select(start, false)
+        }
+    </script>
+</body>
+
+</html>

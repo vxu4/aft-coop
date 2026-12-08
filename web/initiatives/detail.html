@@ -1,0 +1,222 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <!-- <title></title>
+    <meta name="description" content=""> -->
+    <!--META-->
+    <link rel="stylesheet" href="/global.css" />
+    <style>
+        body {
+            background-color: var(--background);
+            margin: 0;
+            padding: 0;
+        }
+
+        #content {
+            display: flex;
+            flex-direction: row;
+            padding: 14vh 0vw 0vh 5vw;
+            box-sizing: border-box;
+            gap: 10vw;
+        }
+
+        #info-section {
+            width: 29vw;
+            flex: 0 0 30vw;
+            display: flex;
+            flex-direction: column;
+        }
+
+        #image-section img,
+        #overlay-img img {
+            width: 100%;
+            height: auto;
+            display: block;
+        }
+
+        #image-section {
+            flex: 1;
+            position: relative;
+            display: block;
+            height: 200vh;
+        }
+
+        #images {
+            display: flex;
+            flex-direction: column;
+        }
+
+        #overlay {
+            position: sticky;
+            top: 16vh;
+            height: 0;
+            z-index: 5;
+            pointer-events: none;
+        }
+
+        #overlay-img img {
+            width: 100%;
+            height: auto;
+            display: block;
+        }
+
+        h3 {
+            font-family: var(--h3-font-family);
+            font-size: var(--h3-font-size);
+            font-weight: var(--h3-font-weight);
+            color: var(--black);
+            margin: 0;
+        }
+
+        h4 {
+            font-family: var(--h4-font-family);
+            font-size: var(--h4-font-size);
+            font-weight: var(--h4-font-weight);
+            color: var(--black);
+            margin: 0;
+        }
+
+        p,
+        #description,
+        #subsection {
+            font-family: var(--body-font-family);
+            font-size: var(--body-font-size);
+            font-weight: var(--body-font-weight);
+            margin: 0;
+            color: var(--black);
+            text-align: justify;
+        }
+
+        #description p+p {
+            margin-top: 1em;
+        }
+
+        #subsection ul {
+            margin: 0.4em 0 0;
+            padding-left: 1.2em;
+        }
+
+        [hidden] {
+            display: none !important;
+        }
+    </style>
+</head>
+
+<body>
+    <script type="module" src="/components/nav.js"></script>
+    <nav-component site="aft" type="module"></nav-component>
+
+    <main id="content">
+        <div id="info-section">
+            <h3 id="title"></h3>
+            <br />
+            <h4 id="link" hidden>n. <a href="#"></a></h4>
+            <br />
+
+            <h4 id="estDate" hidden></h4>
+            <h4 id="place" hidden></h4>
+            <br />
+            <div id="description"></div>
+            <p id="initiative-team" hidden></p>
+            <br />
+            <div id="subsection" hidden></div>
+        </div>
+
+        <div id="image-section">
+            <div id="overlay">
+                <div id="overlay-img"></div>
+            </div>
+            <div id="images"></div>
+        </div>
+    </main>
+
+    <script type="module">
+        import { sanityFetch } from '/lib/sanity.js'
+        import { urlFor } from '/lib/image.js'
+        import { paragraphs, escapeHtml, externalUrl } from '/lib/text.js'
+        import { INITIATIVE_BY_SLUG } from '/lib/queries.js'
+
+        const params = new URLSearchParams(location.search)
+        const last = location.pathname.split('/').filter(Boolean).pop() || ''
+        const fromPath = last.replace(/\.html$/, '')
+        const slug = params.get('slug') || (fromPath === 'detail' ? '' : fromPath)
+        // const slug = location.pathname.split('/').filter(Boolean).pop()
+        const $ = (id) => document.getElementById(id)
+        const show = (el, fill) => {
+            if (!el) return
+            fill(el)
+            el.hidden = false
+        }
+        // const { initiative: data, site } = await sanityFetch(INITIATIVE_PAGE, { slug })
+        const data = await sanityFetch(INITIATIVE_BY_SLUG, { slug })
+        // setMeta({
+        //     title: data.seoTitle,
+        //     description: data.seoDescription || site?.defaultDescription,
+        //     image: data.seoImage
+        //         ? urlFor(data.seoImage, { width: 1200, height: 630, fit: 'crop' })
+        //         : undefined,
+        //     siteName: site?.siteName,
+        // })
+
+        if (!data) {
+            document.title = 'Not found — a.f.t. collective'
+            $('title').textContent = 'Not found'
+        } else {
+            document.title = `${data.title} — a.f.t. collective`
+            $('title').textContent = data.title
+
+            if (data.link) {
+                show($('link'), (el) => {
+                    const a = el.querySelector('a')
+                    a.href = externalUrl(data.link)
+                    a.textContent = data.link.replace(/^https?:\/\//, '')
+                    a.target = '_blank'
+                    a.rel = 'noopener'
+                })
+            }
+
+            if (data.estDate) show($('estDate'), (el) => (el.textContent = `b.${data.estDate}`))
+            if (data.place) show($('place'), (el) => (el.textContent = `g. ${data.place}`))
+            if (data.description) $('description').innerHTML = paragraphs(data.description)
+
+            const names = (data.team || []).map((m) => m?.name).filter(Boolean)
+            if (names.length) {
+                show($('initiative-team'), (el) => (el.textContent = `t. ${names.join(', ')}`))
+            }
+
+            if (data.subsectionName) {
+                show($('subsection'), (el) => {
+                    const heading = escapeHtml(data.subsectionName)
+
+                    if (data.subsectionType === 'link' && data.subsectionContent) {
+                        el.innerHTML = `<a href="${externalUrl(data.subsectionContent)}" target="_blank" rel="noopener">${heading}</a>`
+                    } else if (data.subsectionType === 'list' && data.subsectionContent) {
+                        const items = data.subsectionContent
+                            .split('\n').map((l) => l.trim()).filter(Boolean)
+                            .map((l) => `<li>${escapeHtml(l)}</li>`).join('')
+                        el.innerHTML = `${heading}<ul>${items}</ul>`
+                    } else if (data.subsectionType === 'paragraphs' && data.subsectionContent) {
+                        el.innerHTML = `${heading}${paragraphs(data.subsectionContent)}`
+                    } else {
+                        el.textContent = data.subsectionName
+                    }
+                })
+            }
+
+            if (data.images?.length) {
+                $('images').innerHTML = data.images
+                    .map((img) => `<img src="${urlFor(img, { width: 1400 })}" alt="${escapeHtml(img.alt || data.title)}" loading="lazy" />`)
+                    .join('')
+            }
+
+            if (data.overlay) {
+                $('overlay-img').innerHTML = `<img src="${urlFor(data.overlay, { width: 1400 })}" alt="" loading="lazy" />`
+            }
+        }
+    </script>
+</body>
+
+</html>

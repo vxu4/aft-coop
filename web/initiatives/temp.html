@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>a.f.t. collective initiatives</title>
+    <link rel="stylesheet" href="../global.css" />
+    <style>
+        body {
+            background-color: var(--background);
+            margin: 0;
+            padding: 0;
+        }
+
+        #overlay {
+            height: 100vh;
+            z-index: 10;
+        }
+
+        h3 {
+            font-family: var(--h3-font-family);
+            font-size: var(--h3-font-size);
+            font-weight: var(--h3-font-weight);
+            margin: 0;
+            padding: 0;
+        }
+
+        h4 {
+            font-family: var(--h4-font-family);
+            font-size: var(--h4-font-size);
+            font-weight: var(--h4-font-weight);
+            margin: 0;
+            padding: 0;
+        }
+
+        p {
+            font-family: var(--body-font-family);
+            font-size: var(--body-font-size);
+            font-weight: var(--body-font-weight);
+            margin: 0;
+            padding: 0;
+            text-align: justify;
+        }
+
+        #overlayImg {}
+
+        #content {
+            display: flex;
+            flex-direction: row;
+            position: absolute;
+            top: 0;
+        }
+
+        #info-section {
+            width: 30vw;
+            display: flex;
+            flex-direction: column;
+            padding-left: 4vw;
+            padding-top: 10vh;
+        }
+
+        #image-section {
+            display: flex;
+            flex-direction: column;
+            padding: 0;
+            margin: 0;
+        }
+    </style>
+</head>
+
+<body>
+    <script src="../components/nav.js"></script>
+    <nav-component></nav-component>
+
+    <div id="content">
+        <div id="info-section">
+            <h3 id="title">UNEMENU</h3>
+             <br />
+
+            <h4 id="link">n. <a href="unemenu.shop">unemenu.shop</a></h4>
+            <br />
+            <h4 id="estDate">b.2024</h4>
+            <h4 id="place">g. the hebrides, gb</h4>
+             <br />
+
+            <p id="description">
+                As a home-based food initiative of storied elixirs and snacks, UNEMENU dedicates to cultivating
+                sustenance and joy through creative cooking and integrative healing for its local community.
+                 <br />
+                 <br />
+
+                UNEMENU rests time in matters of origin, presentiment, and palate; colours coordinating shifts in shape,
+                structure, scent, and form. A bond bridging everything immediate with something eternal, with patterns
+                and principles to explore manner, ritual, cell, soil, design, memory, and family. A giving organ
+                experiment; a whole truth; a marking alchemy.
+                 <br />
+                 <br />
+
+                UNEMENU is a commitment to nourishment by Ali Van.
+            </p>
+            <p id="initiative-team">t. Ali Van </p>
+
+             <br />
+            <p id="subsection">ORDER HERE</p>
+        </div>
+        <div id="image-section">
+            <!-- //TODO: add imagea -->
+            <div id="overlay">
+                <div id="overlay-img">
+                    <!-- TODO: add overlay image -->
+                </div>
+            </div>
+        </div>
+    </div>
+    <script type="module" src="main.js"></script>
+</body>
+
+</html>

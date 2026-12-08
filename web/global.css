@@ -1,0 +1,45 @@
+@font-face {
+    font-family: 'URWDINArabic';
+    src: url('/fonts/URWDINArabic-Regular.woff2') format('woff2');
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+}
+
+
+:root {
+    /* global colors */
+    --black: #434343;
+    --white: #ffffff;
+    --gradient-top: #F6ECFF;
+    --gradient-bottom: #E6F5C4;
+    --background: #F7FFF2;
+    --accent: #2EC223;
+
+    /* page specific colors */
+
+    /* FONT STYLES */
+    /* primitives */
+    --font-display: 'URWDINArabic', Georgia, serif;
+    --font-body: 'URWDINArabic', system-ui, sans-serif;
+
+    /* h3 token */
+    --h3-font-family: var(--font-display);
+    --h3-font-size: 1.6rem;
+    --h3-font-weight: 400;
+
+    /* h4 token */
+    --h4-font-family: var(--font-display);
+    --h4-font-size: 1rem;
+    --h4-font-weight: 400;
+
+    /* body text token */
+    --body-font-family: var(--font-body);
+    --body-font-size: 1rem;
+    --body-font-weight: 400;
+}
+
+
+body {
+    font-family: var(--font-body);
+}

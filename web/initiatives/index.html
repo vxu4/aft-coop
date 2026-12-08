@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <!--META-->
+    <link rel="stylesheet" href="/global.css" />
+    <style>
+        body {
+            background-color: var(--background);
+            margin: 0;
+        }
+
+        #list {
+            padding: 16vh 4vw;
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+            gap: 3vw 2vw;
+            list-style: none;
+            margin: 0;
+        }
+
+        #list a {
+            text-decoration: none;
+            color: inherit;
+            display: block;
+        }
+
+        #list a:hover h3 {
+            color: var(--accent);
+        }
+
+        #list h3 {
+            font-family: var(--h3-font-family);
+            font-size: var(--h3-font-size);
+            font-weight: var(--h3-font-weight);
+            margin: 0;
+            transition: color 140ms ease;
+        }
+
+        #list h4 {
+            font-family: var(--h4-font-family);
+            font-size: var(--h4-font-size);
+            font-weight: var(--h4-font-weight);
+            margin: 0;
+        }
+
+        #list img {
+            width: 100%;
+            height: auto;
+            display: block;
+            margin-bottom: 0.6em;
+        }
+    </style>
+</head>
+
+<body>
+    <script type="module" src="/components/nav.js"></script>
+    <nav-component site="aft"></nav-component>
+
+    <ul id="list"></ul>
+
+    <script type="module">
+        import { sanityFetch } from '/lib/sanity.js'
+        import { urlFor } from '/lib/image.js'
+        import { ALL_INITIATIVES } from '/lib/queries.js'
+
+        const initiatives = await sanityFetch(ALL_INITIATIVES)
+
+        document.getElementById('list').innerHTML = initiatives
+            .map(
+                (i) => `
+          <li>
+            <a href="/initiatives/${i.slug}">
+              ${i.thumb ? `<img src="${urlFor(i.thumb, { width: 600, height: 400, fit: 'crop' })}" alt="" loading="lazy" />` : ''}
+              <h3>${i.title}</h3>
+              ${i.place ? `<h4>g. ${i.place}</h4>` : ''}
+            </a>
+          </li>`
+            )
+            .join('')
+    </script>
+</body>
+
+</html>
